@@ -1,0 +1,19 @@
+services:
+  iris-flask:
+    build:
+      context: .
+      dockerfile: Dockerfile
+    image: iris-pca-knn-flask:latest
+    container_name: iris-pca-knn-flask
+    restart: unless-stopped
+    ports:
+      - "5003:5003"
+    # 모델/평가지표를 재학습 후 재빌드 없이 교체하고 싶으면 아래 volume 주석을 해제
+    # volumes:
+    #   - ./model:/app/model:ro
+    healthcheck:
+      test: ["CMD", "python", "-c", "import urllib.request,sys; sys.exit(0 if urllib.request.urlopen('http://127.0.0.1:5003/').status==200 else 1)"]
+      interval: 30s
+      timeout: 3s
+      start_period: 10s
+      retries: 3
